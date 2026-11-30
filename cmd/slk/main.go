@@ -1076,6 +1076,22 @@ func run() error {
 					return ui.ChannelStarSetMsg{TeamID: string(teamID), ChannelID: chIDStr, Starred: starred}
 				}
 			},
+			SetMuted: func(teamID ids.TeamID, channelID ids.ChannelID, muted bool) core.Cmd {
+				// The requested workspace, not router.Active(): see SetStarred.
+				wctx := router.ByID(string(teamID))
+				chIDStr := string(channelID)
+				return func() core.Msg {
+					if wctx == nil || wctx.Client == nil {
+						return ui.ChannelMuteSetMsg{ChannelID: chIDStr, Muted: muted, Err: fmt.Errorf("no connected workspace")}
+					}
+					muteCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+					defer cancel()
+					// Success needs no local write: the pref_change echo
+					// updates MuteStore and the sidebar (OnPrefChange).
+					err := wctx.Client.SetChannelMuted(muteCtx, chIDStr, muted)
+					return ui.ChannelMuteSetMsg{ChannelID: chIDStr, Muted: muted, Err: err}
+				}
+			},
 			Fetch: func(channelID ids.ChannelID, channelName string) core.Msg {
 				chIDStr := string(channelID)
 				wctx := router.Active()

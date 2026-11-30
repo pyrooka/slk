@@ -987,6 +987,16 @@ type ChannelStarSetMsg struct {
 	Err       error
 }
 
+// ChannelMuteSetMsg is the answer to a /mute or /unmute (the
+// ChannelService.SetMuted command). Muted is the state requested; Err
+// set means Slack refused. Name is the toast's label ("#general", "alice").
+type ChannelMuteSetMsg struct {
+	ChannelID string
+	Name      string
+	Muted     bool
+	Err       error
+}
+
 // previewLoadedMsg is dispatched after a preview thumb has been fetched.
 // The receiver constructs (or, when isCycle is set, swaps the image of)
 // an imgpkg.Preview and stores it on the App.

@@ -354,6 +354,12 @@ type ChannelService interface {
 	// whose resolved Msg is ChannelStarSetMsg; the requesting path
 	// applies the sidebar move optimistically and reverts on the error.
 	SetStarred(teamID ids.TeamID, channelID ids.ChannelID, starred bool) Cmd
+
+	// SetMuted mutes or unmutes channelID in teamID's workspace (the
+	// per-channel notification pref). Returns a Cmd whose resolved Msg
+	// is ChannelMuteSetMsg. Nothing is applied optimistically: Slack's
+	// pref_change echo updates the mute state everywhere.
+	SetMuted(teamID ids.TeamID, channelID ids.ChannelID, muted bool) Cmd
 }
 
 // SearchService runs message searches. SearchChannel queries the local

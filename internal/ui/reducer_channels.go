@@ -328,6 +328,16 @@ var reduceChannels reducerFunc = func(a *App, msg tea.Msg) (tea.Cmd, bool) {
 		}
 		return toastWithClear(a, text, 4*time.Second), true
 
+	case ChannelMuteSetMsg:
+		done, verb := "Muted", "mute"
+		if !m.Muted {
+			done, verb = "Unmuted", "unmute"
+		}
+		if m.Err != nil {
+			return toastWithClear(a, "Could not "+verb+" "+m.Name+": "+m.Err.Error(), 4*time.Second), true
+		}
+		return toastWithClear(a, done+" "+m.Name, 3*time.Second), true
+
 	case ChannelStarSetMsg:
 		key := m.TeamID + "\x00" + m.ChannelID
 		// A reply that no longer matches the channel's latest request

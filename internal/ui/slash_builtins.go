@@ -202,6 +202,43 @@ func (a *App) setConversationStarred(args commandArgs, starred bool) tea.Cmd {
 	return cmd
 }
 
+// slashMute mutes the conversation the command was typed in, as Slack's
+// own /mute does (which chat.command does not run: Slack handles it in
+// its client). The sidebar changes when Slack's pref_change echo lands.
+func slashMute(a *App, args commandArgs) tea.Cmd {
+	return a.setConversationMuted(args, true)
+}
+
+// slashUnmute unmutes it.
+func slashUnmute(a *App, args commandArgs) tea.Cmd {
+	return a.setConversationMuted(args, false)
+}
+
+// setConversationMuted is the body of /mute and /unmute; a thread
+// composer mutes its parent channel, since mute is conversation-level.
+func (a *App) setConversationMuted(args commandArgs, muted bool) tea.Cmd {
+	chID := args.Origin.channelID
+	if chID == "" {
+		chID = a.activeChannelID
+	}
+	if chID == "" {
+		return a.refuseCommand(args.Origin, "No conversation to mute")
+	}
+	name := a.draftLabel(core.DraftKey{ChannelID: chID}) // "#" only for channels
+	inner := teaCmd(a.channels.SetMuted(ids.TeamID(a.activeTeamID), ids.ChannelID(chID), muted))
+	if inner == nil {
+		return a.refuseCommand(args.Origin, "Muting isn't available")
+	}
+	return func() tea.Msg {
+		msg, ok := inner().(ChannelMuteSetMsg)
+		if !ok {
+			return nil
+		}
+		msg.Name = name
+		return msg
+	}
+}
+
 // starSnapshot is a sidebar row's star state before an optimistic
 // move, restored when Slack refuses the change.
 type starSnapshot struct {

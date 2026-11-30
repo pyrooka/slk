@@ -387,6 +387,7 @@ type ChannelServiceFuncs struct {
 	SearchRemote        func(query string) []ChannelFinderItem
 	MessagingCapability func(channelID ids.ChannelID) Cmd
 	SetStarred          func(teamID ids.TeamID, channelID ids.ChannelID, starred bool) Cmd
+	SetMuted            func(teamID ids.TeamID, channelID ids.ChannelID, muted bool) Cmd
 }
 
 // NewChannelService builds a ChannelService from a
@@ -502,6 +503,13 @@ func (c channelAdapter) SetStarred(teamID ids.TeamID, channelID ids.ChannelID, s
 		return nil
 	}
 	return c.fns.SetStarred(teamID, channelID, starred)
+}
+
+func (c channelAdapter) SetMuted(teamID ids.TeamID, channelID ids.ChannelID, muted bool) Cmd {
+	if c.fns.SetMuted == nil {
+		return nil
+	}
+	return c.fns.SetMuted(teamID, channelID, muted)
 }
 
 // SearchServiceFuncs is the closure bundle accepted by
