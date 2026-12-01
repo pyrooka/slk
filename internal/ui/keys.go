@@ -60,6 +60,7 @@ type KeyMap struct {
 	PrevUnread          key.Binding
 	NextMention         key.Binding
 	PrevMention         key.Binding
+	ToggleMute          key.Binding
 	ActivityView        key.Binding
 	ActivityUnread      key.Binding
 	AppHome             key.Binding
@@ -157,6 +158,7 @@ func DefaultKeyMap() KeyMap {
 		PrevUnread:     key.NewBinding(key.WithKeys("A"), key.WithHelp("A", "prev unread channel")),
 		NextMention:    key.NewBinding(key.WithKeys("z"), key.WithHelp("z", "next channel with mentions")),
 		PrevMention:    key.NewBinding(key.WithKeys("Z"), key.WithHelp("Z", "prev channel with mentions")),
+		ToggleMute:     key.NewBinding(key.WithKeys("M"), key.WithHelp("M", "mute / unmute conversation")),
 		ActivityView:   key.NewBinding(key.WithKeys("ctrl+a"), key.WithHelp("ctrl+a / :activity", "open activity")),
 		ActivityUnread: key.NewBinding(key.WithKeys("u"), key.WithHelp("u", "Activity: toggle unread-only")),
 		AppHome:        key.NewBinding(key.WithKeys("t"), key.WithHelp("t", "app: home tab / messages")),

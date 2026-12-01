@@ -1469,6 +1469,17 @@ func (m *Model) IsItemStarred(channelID string) (starred, ok bool) {
 	return false, false
 }
 
+// IsItemMuted reports the muted flag of channelID's row; ok is false
+// when the sidebar has no such row.
+func (m *Model) IsItemMuted(channelID string) (muted, ok bool) {
+	for i := range m.items {
+		if m.items[i].ID == channelID {
+			return m.items[i].IsMuted, true
+		}
+	}
+	return false, false
+}
+
 // AllItems returns a copy of the full unfiltered item slice, including
 // items currently hidden by the staleness filter. Use this when you need
 // to inspect every conversation the model knows about (e.g. tests, or

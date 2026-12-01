@@ -987,7 +987,7 @@ type ChannelStarSetMsg struct {
 	Err       error
 }
 
-// ChannelMuteSetMsg is the answer to a /mute or /unmute (the
+// ChannelMuteSetMsg is the answer to M, the mute toggle (the
 // ChannelService.SetMuted command). Muted is the state requested; Err
 // set means Slack refused. Name is the toast's label ("#general", "alice").
 type ChannelMuteSetMsg struct {
