@@ -259,8 +259,8 @@ func (a *App) setStarredChannel(channelID string, starred bool) tea.Cmd {
 	}
 }
 
-// syncHeaderStar pushes each open window's channel star state to that
-// window's header glyph - every split, not only the focused pane, so
+// syncHeaderStar pushes each open window's channel star and mute state
+// to that window's header glyphs - every split, not only the focused pane, so
 // two windows showing conversations whose stars differ (or changed)
 // never disagree. Called wherever the active channel, a sidebar item
 // swap, or a star change can move a glyph.
@@ -276,8 +276,10 @@ func (a *App) syncHeaderStar() {
 			continue
 		}
 		starred, _ := a.sidebar.IsItemStarred(winChID)
+		muted, _ := a.sidebar.IsItemMuted(winChID)
 		if model := a.winModels[id]; model != nil {
 			model.SetChannelStarred(starred)
+			model.SetChannelMuted(muted)
 		}
 	}
 }

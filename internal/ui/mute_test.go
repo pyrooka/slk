@@ -5,8 +5,12 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
 	"github.com/gammons/slk/internal/core"
 	"github.com/gammons/slk/internal/ids"
+	"github.com/gammons/slk/internal/ui/messages"
 	"github.com/gammons/slk/internal/ui/sidebar"
 )
 
@@ -104,5 +108,36 @@ func TestToggleMute_NotInSidebar(t *testing.T) {
 	a.Update(keyPress('M'))
 	if got := statusbarText(a); len(*calls) != 0 || !strings.Contains(got, "sidebar") {
 		t.Fatalf("calls = %+v, statusbar = %q; want no call and a toast", *calls, got)
+	}
+}
+
+// The header marks a muted channel left of the star, once Slack's mute
+// echo swaps the sidebar rows; the star keeps its clickable columns and
+// every frame row keeps the terminal's width.
+func TestHeaderMuteMark_FollowsTheSidebarRow(t *testing.T) {
+	a, starCalls := starApp(t)
+	mark := messages.MutedMark + " ☆"
+	if strings.Contains(a.View().Content, mark) {
+		t.Fatal("precondition: an unmuted channel shows no mute mark")
+	}
+
+	a.SetChannels([]sidebar.ChannelItem{{ID: "C1", Name: "general", Type: "channel", IsMuted: true}})
+	frame := a.View().Content
+	if !strings.Contains(frame, mark) {
+		t.Fatalf("the header does not show %q for a muted channel", mark)
+	}
+	for i, row := range strings.Split(frame, "\n") {
+		if w := ansi.StringWidth(row); w != 120 {
+			t.Fatalf("row %d is %d cells wide, want 120: %q", i, w, row)
+		}
+	}
+	a.Update(tea.MouseClickMsg{X: headerStarX(a), Y: 1, Button: tea.MouseLeft})
+	if len(*starCalls) != 1 {
+		t.Fatalf("SetStarred calls = %v; the star must stay clickable beside the mute mark", *starCalls)
+	}
+
+	a.SetChannels([]sidebar.ChannelItem{{ID: "C1", Name: "general", Type: "channel"}})
+	if strings.Contains(a.View().Content, mark) {
+		t.Fatal("the mute mark stayed after unmuting")
 	}
 }

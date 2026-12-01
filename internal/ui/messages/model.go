@@ -221,6 +221,8 @@ type Model struct {
 	// (star-conversations design §Mouse). Pushed by the App whenever
 	// the active channel or its star changes.
 	channelStarred bool
+	// channelMuted draws the mute mark left of the star.
+	channelMuted bool
 
 	nav ReactionNav
 
@@ -709,6 +711,21 @@ func (m *Model) SetChannelStarred(starred bool) {
 		return
 	}
 	m.channelStarred = starred
+	m.chromeCacheValid = false
+	m.dirty()
+}
+
+// MutedMark marks a muted conversation: in the header, left of the star,
+// and at the end of its sidebar row. One display cell.
+const MutedMark = "∅"
+
+// SetChannelMuted records whether the active channel is muted, for the
+// header's mute mark, and redraws the chrome when it flips.
+func (m *Model) SetChannelMuted(muted bool) {
+	if m.channelMuted == muted {
+		return
+	}
+	m.channelMuted = muted
 	m.chromeCacheValid = false
 	m.dirty()
 }
@@ -2489,8 +2506,15 @@ func (m *Model) viewInternal(height, width int, applySelection bool) string {
 		// further lines, which get plain padding so every chrome line
 		// stays exactly `width` cells. The glyph is one display cell by
 		// the same measurement the other chrome glyphs (⚑ ◉ ◆) rely on.
+		// A muted channel adds its mark and a space left of the star,
+		// so the title gives up two more cells and the star keeps its
+		// columns (HitTestHeaderStar).
+		marks := 2
+		if m.channelMuted {
+			marks = 4
+		}
 		headerStyle := lipgloss.NewStyle().
-			Width(width-2).
+			Width(width-marks).
 			Background(styles.Background).
 			Foreground(styles.TextPrimary).
 			Bold(true).
@@ -2500,6 +2524,9 @@ func (m *Model) viewInternal(height, width int, applySelection bool) string {
 		if m.channelStarred {
 			starGlyph = "★"
 		}
+		if m.channelMuted {
+			starGlyph = MutedMark + " " + starGlyph
+		}
 		starCell := lipgloss.NewStyle().
 			Background(styles.Background).
 			Foreground(styles.TextMuted).
@@ -2507,7 +2534,7 @@ func (m *Model) viewInternal(height, width int, applySelection bool) string {
 		titleLines := strings.Split(title, "\n")
 		titleLines[0] += starCell + " "
 		for i := 1; i < len(titleLines); i++ {
-			titleLines[i] += "  "
+			titleLines[i] += strings.Repeat(" ", marks)
 		}
 		header := strings.Join(titleLines, "\n")
 		if m.channelTopic != "" {

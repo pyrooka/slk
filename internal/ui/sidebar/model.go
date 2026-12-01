@@ -2612,6 +2612,11 @@ func (m *Model) buildCache(width int) {
 			trailerCells = len(badgeText) + 2
 		} else if hasUnread && !m.slackStyle {
 			unreadDot = unreadDotStr
+		} else if item.IsMuted {
+			// Muted rows never show the dot (hasUnread excludes them),
+			// so the slot marks the mute; unstyled, it takes the row's
+			// colour. One cell, within trailerCells.
+			unreadDot = messages.MutedMark
 		}
 
 		var prefix string
